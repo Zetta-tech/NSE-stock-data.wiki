@@ -1,82 +1,127 @@
-# Code Standards
+<div align="center">
 
-## General
+# 📐 Code Standards
+
+Client vs server components, security, data fetching, and caching.
+
+</div>
+
+---
+
+## 📌 General
 
 - Use **npm** for package management
 - No comments or docstrings in production code
 - No markdown files to explain changes unless explicitly asked
-- Use `npm run typecheck` to check for errors, not `npm run build`
+- Use `npm run typecheck` to check for errors, **not** `npm run build`
 
 ---
 
-## Client vs Server Components
+## 🖥️ Client vs Server Components
 
-- Place `"use client"` as **low as possible** in the component tree (leaf components only)
-- When interactivity is needed, create a **new small client component** instead of converting an entire component
-- Always add `"use client"` explicitly to **all** client components, even if the parent is already a client component
-- You **can** pass server components as children/props to client components — they remain server components. Client/server is determined by **imports**, not nesting
-- Do **not** use React state or hooks (`useState`, `useReducer`, `useContext`, `useEffect`, etc.) in server components
-- Do **not** use `"use server"` at the top of regular server components — everything is server by default. Use `"use server"` **only** for Server Actions
-- Use the `server-only` package for server utilities so they cannot be imported into client components
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ✅ Do
+
+- Place `"use client"` as **low as possible** (leaf components only)
+- Create **small client components** for interactivity instead of converting entire components
+- Always add `"use client"` explicitly to **all** client components
+- Pass server components as children/props to client components — they remain server components
+
+</td>
+<td width="50%" valign="top">
+
+### ❌ Don't
+
+- Use React state or hooks in server components
+- Use `"use server"` at the top of regular server components — everything is server by default
+- Forget: client/server is determined by **imports**, not nesting
+
+</td>
+</tr>
+</table>
+
+> [!NOTE]
+> `"use server"` is **only** for Server Actions, not for marking components as server-rendered.
 
 ---
 
-## Security & Secrets
+## 🔐 Security & Secrets
 
-- Only pass minimal, non-sensitive data from server to client components
-- Never hardcode secrets anywhere in the frontend
+- Only pass minimal, non-sensitive data from server → client
+- Never hardcode secrets in the frontend
 - Do **not** put sensitive values in `NEXT_PUBLIC_*` env variables
 - Use `server-only` for modules that must never be bundled client-side
 
 ---
 
-## Browser APIs
+## 🌐 Browser APIs
 
 Guard all browser-only APIs:
 
-- Check `typeof window !== "undefined"` before using `window`, `document`, etc.
-- Use `useEffect` for browser-only code in client components
-- Use dynamic imports with `ssr: false` if a library requires the browser at import time
+```ts
+// ✅ Check before using
+if (typeof window !== "undefined") {
+  // safe to use window, document, etc.
+}
+
+// ✅ Use useEffect for browser-only code
+useEffect(() => {
+  // browser-only logic here
+}, []);
+
+// ✅ Dynamic import for browser-only libraries
+const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
+```
 
 ---
 
-## Rendering & Hydration
+## 🔄 Rendering & Hydration
 
-- Ensure server-rendered HTML matches client output (avoid `Date.now()`, `Math.random()` without guards)
+- Ensure server-rendered HTML matches client output
+- Avoid `Date.now()`, `Math.random()` without guards
 - Use `loading.tsx` for route-level loading
-- Use `<Suspense>` for async child components — wrap only slow parts, not entire pages
+- Use `<Suspense>` for async child components — wrap only slow parts
 - Place `<Suspense>` **above** the async component, not inside it
 
 ---
 
-## Static vs Dynamic Rendering
+## ⚡ Static vs Dynamic Rendering
 
-- Prefer **static rendering** by default
-- Be aware of what makes a component dynamic: `searchParams`, `cookies()`, `headers()`, auth checks
-- Push auth checks to middleware where possible
-- Use `useSearchParams()` in client components for simple query string reads
+| Prefer | Avoid |
+|:-------|:------|
+| Static rendering by default | Unnecessary dynamic rendering |
+| Auth checks in middleware | Auth checks that force dynamic |
+| `useSearchParams()` in client components | `searchParams` in server components (forces dynamic) |
+
+> [!TIP]
+> What makes a component dynamic: `searchParams`, `cookies()`, `headers()`, auth checks.
 
 ---
 
-## Data Fetching
+## 📡 Data Fetching
 
-**GET requests:**
+### GET Requests
 - Call directly in server components with `fetch`
 - Use for reading data (no side effects)
 
-**Mutations (POST/PUT/PATCH/DELETE):**
+### Mutations (POST/PUT/PATCH/DELETE)
 - Prefer **Server Actions** for UI-specific mutations
-- Use route handlers for public APIs or integration surfaces (webhooks, external services)
+- Use route handlers for public APIs or webhooks
 
-**Server Actions** (`"use server"`):
-- Use for mutations + UI-specific logic, not GET reads
-- Always validate inputs with Zod
-- Always check authentication/authorization
-- Call from server components directly, or from client components via `useTransition` / form submissions
+### Server Actions (`"use server"`)
+
+| ✅ Do | ❌ Don't |
+|:------|:---------|
+| Use for mutations + UI logic | Use for GET reads |
+| Validate inputs with Zod | Skip auth/authorization checks |
+| Call via `useTransition` / form submissions | Call without input validation |
 
 ---
 
-## Caching & Revalidation
+## 🗄️ Caching & Revalidation
 
 - Rely on Next.js built-in fetch caching for GET requests in server components
 - After mutations, invalidate cache with `revalidatePath()` or `revalidateTag()`

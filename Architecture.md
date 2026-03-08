@@ -1,22 +1,33 @@
-# Architecture
+<div align="center">
 
-## Stack
+# 🏗️ Architecture
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 14 (App Router) + React 18 |
-| Language | TypeScript (strict) |
-| Styling | Tailwind CSS 3.4 + GSAP animations |
-| Data Source | [`stock-nse-india`](https://www.npmjs.com/package/stock-nse-india) v1.3.0 (NSE API wrapper) |
-| Persistence | Upstash Redis (primary) + filesystem JSON (local fallback) |
-| Validation | Zod |
-| Auth | HMAC-SHA256 session cookies |
-| Testing | Vitest + Testing Library |
-| Deployment | Vercel (serverless) |
+System design, data flow, persistence, and deployment.
+
+</div>
 
 ---
 
-## File Layout
+## 🧱 Tech Stack
+
+| Layer | Technology |
+|:------|:-----------|
+| ⚙️ Framework | **Next.js 14** (App Router) + React 18 |
+| 📝 Language | **TypeScript** (strict mode) |
+| 🎨 Styling | **Tailwind CSS 3.4** + GSAP animations |
+| 📊 Data Source | [`stock-nse-india`](https://www.npmjs.com/package/stock-nse-india) v1.3.0 |
+| 💾 Persistence | **Upstash Redis** (primary) + filesystem JSON (fallback) |
+| ✅ Validation | **Zod** |
+| 🔐 Auth | HMAC-SHA256 session cookies |
+| 🧪 Testing | **Vitest** + Testing Library |
+| 🚀 Deployment | **Vercel** (serverless) |
+
+---
+
+## 📂 File Layout
+
+<details open>
+<summary><strong>Click to expand project tree</strong></summary>
 
 ```
 src/
@@ -40,7 +51,7 @@ src/
 │   ├── layout.tsx          # Root layout
 │   └── page.tsx            # Dashboard page
 ├── components/             # React components ("use client")
-│   ├── dashboard.tsx       # Main orchestrator (watchlist, scan, alerts)
+│   ├── dashboard.tsx       # Main orchestrator
 │   ├── alert-builder.tsx   # Natural-language alert input
 │   ├── alert-panel.tsx     # Alert list + notifications
 │   ├── stock-card.tsx      # Individual stock card
@@ -52,120 +63,136 @@ src/
 │   ├── scan-button.tsx     # Scan trigger button
 │   └── admin-controls.tsx  # Admin panel
 └── lib/                    # Server-only utilities
-    ├── activity.ts         # Audit trail (ring buffer, max 200 events)
-    ├── alert-requests.ts   # AI alert request storage (ring buffer, max 50)
-    ├── api-stats.ts        # API call tracking + Redis persistence
-    ├── baselines.ts        # 5-day rolling baselines (in-memory cache)
-    ├── github.ts           # GitHub Issue creation (for alert builder)
-    ├── lockdown.ts         # Lockdown + session epoch (edge-compatible)
+    ├── activity.ts         # Audit trail (ring buffer, max 200)
+    ├── alert-requests.ts   # AI alert request storage (max 50)
+    ├── api-stats.ts        # API call tracking
+    ├── baselines.ts        # 5-day rolling baselines
+    ├── github.ts           # GitHub Issue creation
+    ├── lockdown.ts         # Lockdown + session epoch
     ├── logger.ts           # Structured logger
-    ├── market-hours.ts     # IST market hours (09:15-15:30 live, 09:00-16:00 extended)
-    ├── nse-client.ts       # NSE API wrapper (singleton, retry, caching)
+    ├── market-hours.ts     # IST market hours
+    ├── nse-client.ts       # NSE API wrapper (singleton, retry)
     ├── redis.ts            # Upstash Redis singleton
     ├── scanner.ts          # Breakout detection logic
-    ├── store.ts            # Watchlist, alerts, scan results persistence
+    ├── store.ts            # Watchlist, alerts, scan results
     └── types.ts            # All TypeScript interfaces
 ```
 
----
-
-## Data Flow
-
-```
-Browser
-  → /login (POST /api/auth) → session cookie
-  → /dashboard polls /api/state every N seconds
-      ├── Alert feed (color-coded cards, unread badges)
-      ├── Watchlist stock cards (price, volume, breakout strength)
-      ├── Live ticker (10s updates during market hours)
-      └── Nifty 50 table (sortable, auto-refresh)
-
-POST /api/scan
-  → scanMultipleStocks(watchlist)  [scanner.ts]
-      → per stock:
-          → getHistoricalData()    [nse-client.ts] → NSE API
-          → getCurrentDayData()    [nse-client.ts] → NSE API
-          → analyzeBreakout()      → ScanResult
-          → MA checks (200/100/50/5 DMA), 52-week high check
-          → if triggered: addAlert()  [store.ts] → Redis/filesystem
-          → addActivity()             [activity.ts] → Redis/filesystem
-  ← { results, alerts, scannedAt, marketOpen }
-```
+</details>
 
 ---
 
-## Persistence Layer
+## 🔄 Data Flow
+
+```
+  🖥️ Browser
+   │
+   ├── /login ──→ POST /api/auth ──→ 🍪 session cookie
+   │
+   └── /dashboard polls /api/state every N seconds
+        │
+        ├── 🔔 Alert feed (color-coded cards, unread badges)
+        ├── 📊 Watchlist stock cards (price, volume, breakout strength)
+        ├── 📡 Live ticker (10s updates during market hours)
+        └── 📋 Nifty 50 table (sortable, auto-refresh)
+
+  POST /api/scan
+   │
+   └── scanMultipleStocks(watchlist)           [scanner.ts]
+        └── per stock:
+             ├── getHistoricalData()           [nse-client.ts] → NSE API
+             ├── getCurrentDayData()           [nse-client.ts] → NSE API
+             ├── analyzeBreakout()             → ScanResult
+             ├── MA checks (200/100/50/5 DMA)
+             ├── 52-week high check
+             ├── if triggered: addAlert()      [store.ts] → 💾 Redis
+             └── addActivity()                 [activity.ts] → 💾 Redis
+        │
+        └── ← { results, alerts, scannedAt, marketOpen }
+```
+
+---
+
+## 💾 Persistence Layer
 
 All stores follow the same pattern: **Redis primary → filesystem JSON fallback**.
 
-| Redis Key | Module | What It Stores |
-|-----------|--------|----------------|
-| `nse:watchlist` | store.ts | `WatchlistStock[]` |
-| `nse:alerts` | store.ts | `Alert[]` |
-| `nse:scanResults` | store.ts | `ScanResult[]` |
-| `nse:activity` | activity.ts | `ActivityEvent[]` (ring buffer, max 200) |
-| `nse:scan-meta` | activity.ts | `ScanMeta` |
-| `nse:nifty50Stats` | store.ts | `Nifty50PersistentStats` |
-| `nse:api-stats` | api-stats.ts | Hash — apiCalls, cacheHits, method breakdowns |
-| `nse:security` | lockdown.ts | `SecurityState` (epoch + lockdown) |
-| `nse:alert-requests` | alert-requests.ts | `AlertRequest[]` (ring buffer, max 50) |
+<table>
+<tr>
+<th>Redis Key</th>
+<th>Module</th>
+<th>What It Stores</th>
+</tr>
+<tr><td><code>nse:watchlist</code></td><td>store.ts</td><td>User's tracked stocks</td></tr>
+<tr><td><code>nse:alerts</code></td><td>store.ts</td><td>All fired alerts (deduped)</td></tr>
+<tr><td><code>nse:scanResults</code></td><td>store.ts</td><td>Latest scan results</td></tr>
+<tr><td><code>nse:activity</code></td><td>activity.ts</td><td>Audit trail (ring buffer, max 200)</td></tr>
+<tr><td><code>nse:scan-meta</code></td><td>activity.ts</td><td>Scan metadata</td></tr>
+<tr><td><code>nse:nifty50Stats</code></td><td>store.ts</td><td>Nifty 50 persistent stats</td></tr>
+<tr><td><code>nse:api-stats</code></td><td>api-stats.ts</td><td>API call tracking hash</td></tr>
+<tr><td><code>nse:security</code></td><td>lockdown.ts</td><td>Lockdown state + session epoch</td></tr>
+<tr><td><code>nse:alert-requests</code></td><td>alert-requests.ts</td><td>Alert requests (ring buffer, max 50)</td></tr>
+</table>
 
-Filesystem fallback files (under `data/`):
+**Filesystem fallback** (under `data/`):
 
 | File | Contents |
-|------|----------|
+|:-----|:---------|
 | `data/state.json` | Watchlist, alerts, scan results |
 | `data/activity.json` | Activity events + scan meta |
 | `data/alert-requests.json` | Alert requests |
 
-On Vercel, the filesystem is **read-only** — Redis is required in production.
+> [!IMPORTANT]
+> On Vercel, the filesystem is **read-only** — Redis is required in production.
 
 ---
 
-## Caching Strategy
+## ⏱️ Caching Strategy
 
 | Data | TTL | Scope |
-|------|-----|-------|
-| Historical prices | 1 day (IST date) | Per-instance (in-memory Map) |
+|:-----|:----|:------|
+| Historical prices | 1 day (IST date) | Per-instance (in-memory) |
 | Nifty 50 snapshot | 3 minutes | Per-instance |
 | Nifty 50 index | 15 seconds | Per-instance |
 | Market status | 1 minute | Per-instance |
 | 5-day baselines | 1 day (IST date) | Per-instance |
-| API stats | Flushed on each /api/state poll | Redis (cross-instance) |
+| API stats | Flushed on each poll | Redis (cross-instance) |
 
-Outside extended hours (before 09:00 or after 16:00 IST), NSE API calls are skipped entirely — cached data is served.
+> [!NOTE]
+> Outside extended hours (before 09:00 or after 16:00 IST), NSE API calls are skipped entirely — cached data is served.
 
 ---
 
-## Auth Model
+## 🔐 Auth Model
 
-Two credential tiers:
+**Two credential tiers:**
 
 | Tier | Env Vars | Capabilities |
-|------|----------|-------------|
-| **Regular** | `AUTH_USERNAME` / `AUTH_PASSWORD` | Full app access |
-| **Admin** | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Full access + lockdown bypass |
+|:-----|:---------|:------------|
+| 👤 **Regular** | `AUTH_USERNAME` / `AUTH_PASSWORD` | Full app access |
+| 🛡️ **Admin** | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Full access + lockdown bypass |
 
-Session flow:
+**Session flow:**
 
 1. `POST /api/auth` with `{ username, password }`
 2. Server computes `HMAC-SHA256(AUTH_PASSWORD:epoch)` using `AUTH_SECRET`
 3. Sets `session` cookie (httpOnly, 30-day expiry)
-4. Middleware validates session cookie on every request (except `/login`, `/api/auth`, `/lockdown`)
+4. Middleware validates session cookie on every request
 
-Session epoch rotation invalidates all existing sessions (used during lockdown).
+> [!TIP]
+> Session epoch rotation invalidates all existing sessions — used during lockdown to force re-authentication.
 
 ---
 
-## Deployment
+## 🚀 Deployment
 
 Vercel serverless functions — each API route runs as a separate Lambda.
 
-- Cold starts create fresh `NseIndia` instances (new cookies/session)
-- Warm invocations reuse existing instance
-- Filesystem writes are **not** available on Vercel — Redis is required
+- ❄️ **Cold starts** create fresh `NseIndia` instances (new cookies/session)
+- ♻️ **Warm invocations** reuse existing instance
+- 🚫 **No filesystem writes** on Vercel — Redis required
 
-Deploy steps:
+**Deploy steps:**
 
 1. Set environment variables in the Vercel dashboard
 2. Ensure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are configured

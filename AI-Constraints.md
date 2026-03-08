@@ -1,13 +1,17 @@
-# AI Agent Constraints
+<div align="center">
+
+# 🤖 AI Agent Constraints
 
 Rules and patterns for AI agents working on this codebase.
 
+</div>
+
 ---
 
-## File Layout
+## 📂 File Layout
 
 | Directory | Purpose |
-|-----------|---------|
+|:----------|:--------|
 | `src/app/` | Next.js App Router pages and API route handlers |
 | `src/components/` | React client components (`"use client"` directive) |
 | `src/lib/` | Server-side utilities (`import "server-only"` at top) |
@@ -15,30 +19,35 @@ Rules and patterns for AI agents working on this codebase.
 
 ---
 
-## Code Style
+## ✍️ Code Style
 
-- No comments or docstrings in production code
-- No JSDoc annotations
-- Use Zod for all API input validation
-- All `src/lib/` files must start with `import "server-only"`
-- `"use client"` goes at the leaf component level only
-- Import aliases: `@/lib/...` and `@/components/...`
-- Prefer `const` over `let`, arrow functions, destructuring
-- No `any` types
-
----
-
-## Restrictions
-
-- Do **not** add new NPM dependencies
-- Do **not** modify config files (`next.config`, `tailwind.config`, `tsconfig`, `postcss.config`)
-- Do **not** modify auth infrastructure (`middleware.ts`, `lockdown.ts`, `redis.ts`, auth route)
-- Do **not** make unrelated refactors or "improvements"
-- Do **not** add error boundaries or React Suspense wrappers
+| Rule | |
+|:-----|:--|
+| No comments or docstrings | in production code |
+| No JSDoc annotations | |
+| Use Zod | for all API input validation |
+| All `src/lib/` files | must start with `import "server-only"` |
+| `"use client"` | goes at leaf component level only |
+| Import aliases | `@/lib/...` and `@/components/...` |
+| Prefer | `const` over `let`, arrow functions, destructuring |
+| No `any` types | |
 
 ---
 
-## Persistence Pattern
+## 🚫 Restrictions
+
+> [!CAUTION]
+> These are hard rules — do **not** break them.
+
+- ❌ Do **not** add new NPM dependencies
+- ❌ Do **not** modify config files (`next.config`, `tailwind.config`, `tsconfig`, `postcss.config`)
+- ❌ Do **not** modify auth infrastructure (`middleware.ts`, `lockdown.ts`, `redis.ts`, auth route)
+- ❌ Do **not** make unrelated refactors or "improvements"
+- ❌ Do **not** add error boundaries or React Suspense wrappers
+
+---
+
+## 💾 Persistence Pattern
 
 Follow the existing Redis + filesystem fallback pattern from `src/lib/activity.ts`:
 
@@ -65,17 +74,19 @@ async function save(data: YourType[]): Promise<void> {
 
 ---
 
-## Testing
+## 🧪 Testing
 
-- Framework: Vitest
-- Mock Redis: `vi.mock("./redis", () => ({ getRedis: () => null }))`
-- Test files: `src/lib/__tests__/` or co-located `*.test.ts`
-- Tests encouraged but not required
-- Run: `npm run typecheck` (must pass), `npm test` (if tests exist)
+| | Detail |
+|:--|:-------|
+| **Framework** | Vitest |
+| **Mock Redis** | `vi.mock("./redis", () => ({ getRedis: () => null }))` |
+| **Test files** | `src/lib/__tests__/` or co-located `*.test.ts` |
+| **Required?** | Encouraged but not required |
+| **Run** | `npm run typecheck` (must pass), `npm test` (if tests exist) |
 
 ---
 
-## API Route Pattern
+## 🛣️ API Route Pattern
 
 ```ts
 import { NextResponse } from "next/server";
