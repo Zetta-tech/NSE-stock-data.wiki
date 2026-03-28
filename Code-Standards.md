@@ -1,14 +1,10 @@
-<div align="center">
-
-# 📐 Code Standards
+# Code Standards
 
 Client vs server components, security, data fetching, and caching.
 
-</div>
-
 ---
 
-## 📌 General
+## General
 
 - Use **npm** for package management
 - No comments or docstrings in production code
@@ -17,38 +13,27 @@ Client vs server components, security, data fetching, and caching.
 
 ---
 
-## 🖥️ Client vs Server Components
+## Client vs Server Components
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ✅ Do
+### Do
 
 - Place `"use client"` as **low as possible** (leaf components only)
 - Create **small client components** for interactivity instead of converting entire components
 - Always add `"use client"` explicitly to **all** client components
 - Pass server components as children/props to client components — they remain server components
 
-</td>
-<td width="50%" valign="top">
-
-### ❌ Don't
+### Don't
 
 - Use React state or hooks in server components
 - Use `"use server"` at the top of regular server components — everything is server by default
 - Forget: client/server is determined by **imports**, not nesting
-
-</td>
-</tr>
-</table>
 
 > [!NOTE]
 > `"use server"` is **only** for Server Actions, not for marking components as server-rendered.
 
 ---
 
-## 🔐 Security & Secrets
+## Security & Secrets
 
 - Only pass minimal, non-sensitive data from server → client
 - Never hardcode secrets in the frontend
@@ -57,28 +42,28 @@ Client vs server components, security, data fetching, and caching.
 
 ---
 
-## 🌐 Browser APIs
+## Browser APIs
 
 Guard all browser-only APIs:
 
 ```ts
-// ✅ Check before using
+// Check before using
 if (typeof window !== "undefined") {
   // safe to use window, document, etc.
 }
 
-// ✅ Use useEffect for browser-only code
+// Use useEffect for browser-only code
 useEffect(() => {
   // browser-only logic here
 }, []);
 
-// ✅ Dynamic import for browser-only libraries
+// Dynamic import for browser-only libraries
 const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
 ```
 
 ---
 
-## 🔄 Rendering & Hydration
+## Rendering & Hydration
 
 - Ensure server-rendered HTML matches client output
 - Avoid `Date.now()`, `Math.random()` without guards
@@ -88,7 +73,7 @@ const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
 
 ---
 
-## ⚡ Static vs Dynamic Rendering
+## Static vs Dynamic Rendering
 
 | Prefer | Avoid |
 |:-------|:------|
@@ -101,7 +86,7 @@ const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
 
 ---
 
-## 📡 Data Fetching
+## Data Fetching
 
 ### GET Requests
 - Call directly in server components with `fetch`
@@ -113,7 +98,7 @@ const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
 
 ### Server Actions (`"use server"`)
 
-| ✅ Do | ❌ Don't |
+| Do | Don't |
 |:------|:---------|
 | Use for mutations + UI logic | Use for GET reads |
 | Validate inputs with Zod | Skip auth/authorization checks |
@@ -121,7 +106,7 @@ const Component = dynamic(() => import("./BrowserOnly"), { ssr: false });
 
 ---
 
-## 🗄️ Caching & Revalidation
+## Caching & Revalidation
 
 - Rely on Next.js built-in fetch caching for GET requests in server components
 - After mutations, invalidate cache with `revalidatePath()` or `revalidateTag()`

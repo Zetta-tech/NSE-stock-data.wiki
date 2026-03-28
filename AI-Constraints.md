@@ -1,14 +1,10 @@
-<div align="center">
-
-# 🤖 AI Agent Constraints
+# AI Agent Constraints
 
 Rules and patterns for AI agents working on this codebase.
 
-</div>
-
 ---
 
-## 📂 File Layout
+## File Layout
 
 | Directory | Purpose |
 |:----------|:--------|
@@ -19,7 +15,7 @@ Rules and patterns for AI agents working on this codebase.
 
 ---
 
-## ✍️ Code Style
+## Code Style
 
 | Rule | |
 |:-----|:--|
@@ -34,20 +30,20 @@ Rules and patterns for AI agents working on this codebase.
 
 ---
 
-## 🚫 Restrictions
+## Restrictions
 
 > [!CAUTION]
 > These are hard rules — do **not** break them.
 
-- ❌ Do **not** add new NPM dependencies
-- ❌ Do **not** modify config files (`next.config`, `tailwind.config`, `tsconfig`, `postcss.config`)
-- ❌ Do **not** modify auth infrastructure (`middleware.ts`, `lockdown.ts`, `redis.ts`, auth route)
-- ❌ Do **not** make unrelated refactors or "improvements"
-- ❌ Do **not** add error boundaries or React Suspense wrappers
+- Do **not** add new NPM dependencies
+- Do **not** modify config files (`next.config`, `tailwind.config`, `tsconfig`, `postcss.config`)
+- Do **not** modify auth infrastructure (`middleware.ts`, `lockdown.ts`, `redis.ts`, auth route)
+- Do **not** make unrelated refactors or "improvements"
+- Do **not** add error boundaries or React Suspense wrappers
 
 ---
 
-## 💾 Persistence Pattern
+## Persistence Pattern
 
 Follow the existing Redis + filesystem fallback pattern from `src/lib/activity.ts`:
 
@@ -74,7 +70,7 @@ async function save(data: YourType[]): Promise<void> {
 
 ---
 
-## 🧪 Testing
+## Testing
 
 | | Detail |
 |:--|:-------|
@@ -86,7 +82,7 @@ async function save(data: YourType[]): Promise<void> {
 
 ---
 
-## 🛣️ API Route Pattern
+## API Route Pattern
 
 ```ts
 import { NextResponse } from "next/server";

@@ -14,8 +14,6 @@
 
 [[Code Standards|Code-Standards]]
 
-[[AI Constraints|AI-Constraints]]
-
 ---
 
 **Links**
