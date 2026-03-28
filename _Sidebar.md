@@ -1,32 +1,27 @@
-
-<div align="center">
-
-**📈 NSE Stock Scanner**
-
-</div>
+**NSE Stock Scanner**
 
 ---
 
-🏠 [[Home]]
+[[Home]]
 
-🏗️ [[Architecture]]
+[[Architecture]]
 
-🔔 [[Alerts]]
+[[Alerts]]
 
-🔌 [[API Capability Map|API-Capability-Map]]
+[[API Capability Map|API-Capability-Map]]
 
-🛠️ [[Development]]
+[[Development]]
 
-📐 [[Code Standards|Code-Standards]]
+[[Code Standards|Code-Standards]]
 
-🤖 [[AI Constraints|AI-Constraints]]
+[[AI Constraints|AI-Constraints]]
 
 ---
 
 **Links**
 
-📖 [README](../blob/main/README.md)
+[README](../blob/main/README.md)
 
-📋 [AGENTS.md](../blob/main/AGENTS.md)
+[AGENTS.md](../blob/main/AGENTS.md)
 
-🆕 [Request Alert](../issues/new?labels=agent:create-alert)
+[Request Alert](../issues/new?labels=agent:create-alert)

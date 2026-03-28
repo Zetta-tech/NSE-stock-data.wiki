@@ -1,33 +1,29 @@
-<div align="center">
-
-# 🏗️ Architecture
+# Architecture
 
 System design, data flow, persistence, and deployment.
 
-</div>
-
 ---
 
-## 🧱 Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |:------|:-----------|
-| ⚙️ Framework | **Next.js 14** (App Router) + React 18 |
-| 📝 Language | **TypeScript** (strict mode) |
-| 🎨 Styling | **Tailwind CSS 3.4** + GSAP animations |
-| 📊 Data Source | [`stock-nse-india`](https://www.npmjs.com/package/stock-nse-india) v1.3.0 |
-| 💾 Persistence | **Upstash Redis** (primary) + filesystem JSON (fallback) |
-| ✅ Validation | **Zod** |
-| 🔐 Auth | HMAC-SHA256 session cookies |
-| 🧪 Testing | **Vitest** + Testing Library |
-| 🚀 Deployment | **Vercel** (serverless) |
+| Framework | **Next.js 14** (App Router) + React 18 |
+| Language | **TypeScript** (strict mode) |
+| Styling | **Tailwind CSS 3.4** + GSAP animations |
+| Data Source | [`stock-nse-india`](https://www.npmjs.com/package/stock-nse-india) v1.3.0 |
+| Persistence | **Upstash Redis** (primary) + filesystem JSON (fallback) |
+| Validation | **Zod** |
+| Auth | HMAC-SHA256 session cookies |
+| Testing | **Vitest** + Testing Library |
+| Deployment | **Vercel** (serverless) |
 
 ---
 
-## 📂 File Layout
+## File Layout
 
 <details open>
-<summary><strong>Click to expand project tree</strong></summary>
+<summary><strong>Project tree</strong></summary>
 
 ```
 src/
@@ -82,19 +78,19 @@ src/
 
 ---
 
-## 🔄 Data Flow
+## Data Flow
 
 ```
-  🖥️ Browser
+  Browser
    │
-   ├── /login ──→ POST /api/auth ──→ 🍪 session cookie
+   ├── /login ──→ POST /api/auth ──→ session cookie
    │
    └── /dashboard polls /api/state every N seconds
         │
-        ├── 🔔 Alert feed (color-coded cards, unread badges)
-        ├── 📊 Watchlist stock cards (price, volume, breakout strength)
-        ├── 📡 Live ticker (10s updates during market hours)
-        └── 📋 Nifty 50 table (sortable, auto-refresh)
+        ├── Alert feed (color-coded cards, unread badges)
+        ├── Watchlist stock cards (price, volume, breakout strength)
+        ├── Live ticker (10s updates during market hours)
+        └── Nifty 50 table (sortable, auto-refresh)
 
   POST /api/scan
    │
@@ -105,34 +101,29 @@ src/
              ├── analyzeBreakout()             → ScanResult
              ├── MA checks (200/100/50/5 DMA)
              ├── 52-week high check
-             ├── if triggered: addAlert()      [store.ts] → 💾 Redis
-             └── addActivity()                 [activity.ts] → 💾 Redis
+             ├── if triggered: addAlert()      [store.ts] → Redis
+             └── addActivity()                 [activity.ts] → Redis
         │
         └── ← { results, alerts, scannedAt, marketOpen }
 ```
 
 ---
 
-## 💾 Persistence Layer
+## Persistence Layer
 
 All stores follow the same pattern: **Redis primary → filesystem JSON fallback**.
 
-<table>
-<tr>
-<th>Redis Key</th>
-<th>Module</th>
-<th>What It Stores</th>
-</tr>
-<tr><td><code>nse:watchlist</code></td><td>store.ts</td><td>User's tracked stocks</td></tr>
-<tr><td><code>nse:alerts</code></td><td>store.ts</td><td>All fired alerts (deduped)</td></tr>
-<tr><td><code>nse:scanResults</code></td><td>store.ts</td><td>Latest scan results</td></tr>
-<tr><td><code>nse:activity</code></td><td>activity.ts</td><td>Audit trail (ring buffer, max 200)</td></tr>
-<tr><td><code>nse:scan-meta</code></td><td>activity.ts</td><td>Scan metadata</td></tr>
-<tr><td><code>nse:nifty50Stats</code></td><td>store.ts</td><td>Nifty 50 persistent stats</td></tr>
-<tr><td><code>nse:api-stats</code></td><td>api-stats.ts</td><td>API call tracking hash</td></tr>
-<tr><td><code>nse:security</code></td><td>lockdown.ts</td><td>Lockdown state + session epoch</td></tr>
-<tr><td><code>nse:alert-requests</code></td><td>alert-requests.ts</td><td>Alert requests (ring buffer, max 50)</td></tr>
-</table>
+| Redis Key | Module | What It Stores |
+|:----------|:-------|:---------------|
+| `nse:watchlist` | store.ts | User's tracked stocks |
+| `nse:alerts` | store.ts | All fired alerts (deduped) |
+| `nse:scanResults` | store.ts | Latest scan results |
+| `nse:activity` | activity.ts | Audit trail (ring buffer, max 200) |
+| `nse:scan-meta` | activity.ts | Scan metadata |
+| `nse:nifty50Stats` | store.ts | Nifty 50 persistent stats |
+| `nse:api-stats` | api-stats.ts | API call tracking hash |
+| `nse:security` | lockdown.ts | Lockdown state + session epoch |
+| `nse:alert-requests` | alert-requests.ts | Alert requests (ring buffer, max 50) |
 
 **Filesystem fallback** (under `data/`):
 
@@ -147,7 +138,7 @@ All stores follow the same pattern: **Redis primary → filesystem JSON fallback
 
 ---
 
-## ⏱️ Caching Strategy
+## Caching Strategy
 
 | Data | TTL | Scope |
 |:-----|:----|:------|
@@ -163,16 +154,16 @@ All stores follow the same pattern: **Redis primary → filesystem JSON fallback
 
 ---
 
-## 🔐 Auth Model
+## Auth Model
 
-**Two credential tiers:**
+Two credential tiers:
 
 | Tier | Env Vars | Capabilities |
-|:-----|:---------|:------------|
-| 👤 **Regular** | `AUTH_USERNAME` / `AUTH_PASSWORD` | Full app access |
-| 🛡️ **Admin** | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Full access + lockdown bypass |
+|:-----|:---------|:-------------|
+| Regular | `AUTH_USERNAME` / `AUTH_PASSWORD` | Full app access |
+| Admin | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Full access + lockdown bypass |
 
-**Session flow:**
+Session flow:
 
 1. `POST /api/auth` with `{ username, password }`
 2. Server computes `HMAC-SHA256(AUTH_PASSWORD:epoch)` using `AUTH_SECRET`
@@ -184,15 +175,15 @@ All stores follow the same pattern: **Redis primary → filesystem JSON fallback
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 Vercel serverless functions — each API route runs as a separate Lambda.
 
-- ❄️ **Cold starts** create fresh `NseIndia` instances (new cookies/session)
-- ♻️ **Warm invocations** reuse existing instance
-- 🚫 **No filesystem writes** on Vercel — Redis required
+- Cold starts create fresh `NseIndia` instances (new cookies/session)
+- Warm invocations reuse the existing instance
+- No filesystem writes on Vercel — Redis required in production
 
-**Deploy steps:**
+Deploy steps:
 
 1. Set environment variables in the Vercel dashboard
 2. Ensure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are configured

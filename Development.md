@@ -1,21 +1,17 @@
-<div align="center">
-
-# 🛠️ Development
+# Development
 
 Commands, environment, persistence, deployment, and testing.
 
-</div>
-
 ---
 
-## 💻 Commands
+## Commands
 
 ```bash
-npm run dev          # 🚀 Dev server (port 3000, requires .env)
-npm run typecheck    # ✅ tsc --noEmit — must pass before any PR
-npm run lint         # 🔍 ESLint
-npm test             # 🧪 Vitest suite (single run)
-npm run test:watch   # 👀 Vitest watch mode
+npm run dev          # Dev server (port 3000, requires .env)
+npm run typecheck    # tsc --noEmit — must pass before any PR
+npm run lint         # ESLint
+npm test             # Vitest suite (single run)
+npm run test:watch   # Vitest watch mode
 ```
 
 > [!CAUTION]
@@ -23,53 +19,53 @@ npm run test:watch   # 👀 Vitest watch mode
 
 ---
 
-## 🔑 Environment Variables
+## Environment Variables
 
 | Variable | Required | Description |
 |:---------|:--------:|:------------|
-| `AUTH_USERNAME` | ✅ | Login username |
-| `AUTH_PASSWORD` | ✅ | Login password |
-| `ADMIN_USERNAME` | ✅ | Admin username (can bypass lockdown) |
-| `ADMIN_PASSWORD` | ✅ | Admin password |
-| `AUTH_SECRET` | ✅ | Session signing key — `openssl rand -hex 32` |
-| `UPSTASH_REDIS_REST_URL` | — | Upstash Redis URL (falls back to filesystem) |
-| `UPSTASH_REDIS_REST_TOKEN` | — | Upstash Redis token |
-| `GITHUB_TOKEN` | — | For AI alert builder (GitHub Issue creation) |
-| `GITHUB_REPO` | — | Target repo for alert issues |
+| `AUTH_USERNAME` | Yes | Login username |
+| `AUTH_PASSWORD` | Yes | Login password |
+| `ADMIN_USERNAME` | Yes | Admin username (can bypass lockdown) |
+| `ADMIN_PASSWORD` | Yes | Admin password |
+| `AUTH_SECRET` | Yes | Session signing key — `openssl rand -hex 32` |
+| `UPSTASH_REDIS_REST_URL` | No | Upstash Redis URL (falls back to filesystem) |
+| `UPSTASH_REDIS_REST_TOKEN` | No | Upstash Redis token |
+| `GITHUB_TOKEN` | No | For AI alert builder (GitHub Issue creation) |
+| `GITHUB_REPO` | No | Target repo for alert issues |
 
 > [!TIP]
 > Copy `.env.example` → `.env` and fill in credentials. Redis is optional locally — the app falls back to filesystem JSON.
 
 ---
 
-## 🕐 Market Hours (IST)
+## Market Hours (IST)
 
 | Window | Behavior |
 |:-------|:---------|
-| 🟢 **09:15 – 15:30** | Live trading — real-time API calls |
-| 🟡 **09:00 – 16:00** | Extended — API calls allowed |
-| 🔴 **Outside** | Cached data served, API calls skipped |
+| **09:15 – 15:30** | Live trading — real-time API calls |
+| **09:00 – 16:00** | Extended — API calls allowed |
+| **Outside** | Cached data served, API calls skipped |
 
 ---
 
-## 💾 Persistence
+## Persistence
 
 All stores use **Redis primary → filesystem JSON fallback**.
 
 | Redis Key | What It Stores |
 |:----------|:--------------|
-| `nse:watchlist` | 📊 User's tracked stocks |
-| `nse:alerts` | 🔔 All fired alerts (deduped by symbol + type + date) |
-| `nse:scanResults` | 📋 Latest scan results |
-| `nse:activity` | 📝 Audit trail (ring buffer, max 200 events) |
-| `nse:security` | 🔐 Lockdown state + session epoch |
+| `nse:watchlist` | User's tracked stocks |
+| `nse:alerts` | All fired alerts (deduped by symbol + type + date) |
+| `nse:scanResults` | Latest scan results |
+| `nse:activity` | Audit trail (ring buffer, max 200 events) |
+| `nse:security` | Lockdown state + session epoch |
 
 > [!IMPORTANT]
 > On Vercel, the filesystem is **read-only** — Redis is required in production.
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 The app deploys to **Vercel** on push to `main`:
 
@@ -81,7 +77,7 @@ Each API route runs as a separate serverless function. Cold starts create fresh 
 
 ---
 
-## 🧪 Testing
+## Testing
 
 | | Detail |
 |:--|:-------|
